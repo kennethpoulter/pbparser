@@ -16,4 +16,5 @@ target_sources(app PRIVATE
   src/test_zephyr_api.c
   src/test_edge_cases.c
   src/test_patterns.c
+  src/test_corruption.c
 )

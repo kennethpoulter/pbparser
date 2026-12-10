@@ -32,6 +32,10 @@ This file defines the architectural invariants, coding standards, and verificati
 6. **Nanopb Compatibility:**
    - Preserve exact numeric values of `PB_PARSER_WT_VARINT (0)`, `PB_PARSER_WT_64BIT (1)`, `PB_PARSER_WT_STRING (2)`, `PB_PARSER_WT_32BIT (5)`.
    - Keep `PB_WT_*` aliases gated behind `#if defined(PB_PARSER_NANOPB_COMPAT) && !defined(PB_H_INCLUDED)`.
+7. **Callbacks, `NULL` Destinations, and Compact Layout:**
+   - Callback naming: always use `start_field` / `end_field` (`on_start_field` / `on_end_field`), never `start_pdata` / `end_pdata`.
+   - `NULL` destination handling: `pb_parser_set_*()` must always return `-ENOMEM` when `dst` or `sub_ctx` is `NULL` (even when `PB_PARSER_RUNTIME_CHECKS=0`) so unchecked allocation failures in user code are never silently skipped. Skipping occurs via `pb_parser_skip()` or by returning `0` from `start_field` without calling a setter.
+   - Compact zero-padded contexts: preserve the unioned layout of `struct pb_parser_ctx` (`target`, `size`, `acc`, `meta` with `last_err` keyed off `state_fn == parse_error`), the `{ ctx, frame_remaining }` layout of `struct pb_parser_delimited_ctx`, and direct little-endian byte writes for `fixed32`/`fixed64` via `parse_bytes()`.
 
 ## 3. Coding Style (Zephyr C17)
 
