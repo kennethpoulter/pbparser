@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+common:
+  tags: pbparser
+  platform_allow:
+    - native_sim
+    - qemu_cortex_m3
+  integration_platforms:
+    - native_sim
+
+tests:
+  pbparser.unit.64bit: {}
+  pbparser.unit.32bit:
+    extra_configs:
+      - CONFIG_PB_PARSER_64BIT=n
+  pbparser.unit.no_runtime_checks:
+    extra_configs:
+      - CONFIG_PB_PARSER_RUNTIME_CHECKS=n

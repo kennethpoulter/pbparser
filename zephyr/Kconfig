@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: Apache-2.0
+
+menuconfig PB_PARSER
+	bool "pbparser non-blocking Protobuf byte-stream parser"
+	help
+	  Enable pbparser, a lightweight non-blocking byte-by-byte Google
+	  Protocol Buffers wire-format parser suitable for UART ISRs.
+
+if PB_PARSER
+
+config PB_PARSER_64BIT
+	bool "64-bit varint and fixed64 support"
+	default y
+	help
+	  Enable 64-bit varint (up to 10 wire bytes) and fixed64 decoding.
+	  Disable on severely constrained 32-bit targets to reduce RAM/flash.
+
+config PB_PARSER_RUNTIME_CHECKS
+	bool "Runtime validation of caller API arguments"
+	default y
+	help
+	  Validate caller-supplied arguments (NULL pointers, integer destination
+	  sizes, self-referential or uninitialized submessage contexts) at
+	  runtime. Disable once application callbacks are unit tested to reduce
+	  code size and ISR latency. Wire-stream safety checks (buffer bounds,
+	  varint overflow, wire-type mismatches) always remain enabled.
+
+module = PB_PARSER
+module-str = pbparser
+source "subsys/logging/Kconfig.template.log_config"
+
+endif # PB_PARSER

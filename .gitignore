@@ -1,0 +1,30 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Build directories
+build/
+build-*/
+twister-out*/
+coverage/
+*.gcda
+*.gcno
+*.gcov
+lcov.info
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.a
+*.o
+*.so
+*.elf
+*.bin
+*.hex
+
+# Editor & IDE artifacts
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+compile_commands.json

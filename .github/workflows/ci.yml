@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: Apache-2.0
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  standalone-c17:
+    name: Standalone C17 Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure and build (64-bit)
+        run: |
+          cmake -B build-64 -S .
+          cmake --build build-64
+      - name: Configure and build (32-bit only)
+        run: |
+          cmake -B build-32 -S . -DPB_PARSER_NO_64BIT=ON
+          cmake --build build-32
+      - name: Configure and build (runtime checks disabled)
+        run: |
+          cmake -B build-nocheck -S . -DPB_PARSER_RUNTIME_CHECKS=OFF
+          cmake --build build-nocheck
+
+  format-check:
+    name: clang-format check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang-format
+        run: sudo apt-get update && sudo apt-get install -y clang-format
+      - name: Check formatting
+        run: |
+          find include src zephyr/src tests samples -type f \( -name '*.c' -o -name '*.h' \) \
+            -exec clang-format --dry-run --Werror {} +
