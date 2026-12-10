@@ -16,19 +16,27 @@ struct telemetry_msg {
 	char status[16];
 };
 
-static int on_start_field(struct pb_parser_ctx *ctx, uint32_t tag, enum pb_parser_wire_type wire_type, void *user_data) {
+static int on_start_field(struct pb_parser_ctx *ctx, uint32_t tag,
+                          enum pb_parser_wire_type wire_type, void *user_data)
+{
 	struct telemetry_msg *msg = (struct telemetry_msg *)user_data;
 	(void)wire_type;
 
 	switch (tag) {
-		case 1:	 return pb_parser_set_varint(ctx, &msg->device_id, sizeof(msg->device_id));
-		case 2:	 return pb_parser_set_svarint(ctx, &msg->temperature_mc, sizeof(msg->temperature_mc));
-		case 3:  return pb_parser_set_string(ctx, msg->status, sizeof(msg->status));
-		default: return pb_parser_skip(ctx);
+	case 1:
+		return pb_parser_set_varint(ctx, &msg->device_id, sizeof(msg->device_id));
+	case 2:
+		return pb_parser_set_svarint(ctx, &msg->temperature_mc,
+		                             sizeof(msg->temperature_mc));
+	case 3:
+		return pb_parser_set_string(ctx, msg->status, sizeof(msg->status));
+	default:
+		return pb_parser_skip(ctx);
 	}
 }
 
-int main(void) {
+int main(void)
+{
 	/*
 	 * Protobuf3 message (externally framed, 9 bytes):
 	 *   field 1 (varint):  device_id = 42   -> 08 2A
@@ -36,11 +44,11 @@ int main(void) {
 	 *   field 3 (string):  status    = "OK" -> 1A 02 4F 4B
 	 */
 	static const uint8_t uart_rx_stream[] = {
-		0x08, 0x2A, 0x10, 0xF3, 0x03, 0x1A, 0x02, 0x4F, 0x4B,
+	        0x08, 0x2A, 0x10, 0xF3, 0x03, 0x1A, 0x02, 0x4F, 0x4B,
 	};
 
 	static const struct pb_parser_config cfg = {
-		.start_field = on_start_field,
+	        .start_field = on_start_field,
 	};
 
 	struct telemetry_msg msg = {0};

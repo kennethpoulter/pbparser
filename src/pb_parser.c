@@ -816,9 +816,8 @@ int pb_parser_set_string(struct pb_parser_ctx *ctx, char *dst, size_t max_size)
 
 int pb_parser_set_submessage(struct pb_parser_ctx *ctx, struct pb_parser_ctx *sub_ctx)
 {
-	int ret =
-	        set_field_common(ctx, PB_PARSER_WT_STRING, sub_ctx,
-		                 PB_PARSER_FLAG_CONFIGURED | PB_PARSER_FLAG_SUBMESSAGE, parse_len);
+	uint8_t flags = PB_PARSER_FLAG_CONFIGURED | PB_PARSER_FLAG_SUBMESSAGE;
+	int ret = set_field_common(ctx, PB_PARSER_WT_STRING, sub_ctx, flags, parse_len);
 
 	if (ret < 0) {
 		return ret;
